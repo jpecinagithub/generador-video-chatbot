@@ -6,13 +6,20 @@ animación 3D tipo película familiar) y crecer desde ahí. El render Canvas
 con modelo de texto gratuito queda descartado como motor principal: no
 alcanza ese nivel.
 
-## Motor elegido
+## Motor de la página web
 
-**Muse Video en la cuenta 2 de Muse.** Jon da el prompt en el chat; se
-generan clips de ~10 segundos (máximo 6 por petición) y se cosen hasta
-60 segundos con FFmpeg, conservando el audio sintetizado de cada clip.
-Gratis dentro del uso de la cuenta. No es una página pública automática;
-la página pública con Magic Hour queda como vía separada por probar.
+Lo que se manda **a través de la página web** se genera con un modelo de
+vídeo real: la función serverless `api/video.js` envuelve cada prompt con
+esta biblia de estilo en el servidor y llama a Magic Hour (`ltx-2.5`,
+texto a vídeo o imagen a vídeo, hasta 60 s, audio incluido). La clave va
+solo en la variable `MAGIC_HOUR_API_KEY` de Vercel. Coste comprobado el
+2026-12-15: 24 créditos/segundo a 480p en plan gratuito (posible marca de
+agua), 48 a 720p y 72 a 1080p en planes de pago; saldo de Jon ese día:
+764 créditos. La página muestra coste por duración y saldo en vivo, y
+descarga el vídeo automáticamente al completarse.
+
+Muse Video en el chat de la cuenta 2 queda como vía manual de máxima
+calidad (clips de ~10 s cosidos hasta 60 s), no como motor de la página.
 
 ## Biblia de estilo (mínimo)
 
