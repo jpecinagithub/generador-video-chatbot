@@ -8,18 +8,15 @@ alcanza ese nivel.
 
 ## Motor de la página web
 
-Lo que se manda **a través de la página web** se genera con un modelo de
-vídeo real: la función serverless `api/video.js` envuelve cada prompt con
-esta biblia de estilo en el servidor y llama a Magic Hour (`ltx-2.5`,
-texto a vídeo o imagen a vídeo, hasta 60 s, audio incluido). La clave va
-solo en la variable `MAGIC_HOUR_API_KEY` de Vercel. Coste comprobado el
-2026-12-15: 24 créditos/segundo a 480p en plan gratuito (posible marca de
-agua), 48 a 720p y 72 a 1080p en planes de pago; saldo de Jon ese día:
-764 créditos. La página muestra coste por duración y saldo en vivo, y
-descarga el vídeo automáticamente al completarse.
-
-Muse Video en el chat de la cuenta 2 queda como vía manual de máxima
-calidad (clips de ~10 s cosidos hasta 60 s), no como motor de la página.
+Lo que se manda **a través de la página web** lo produce solo Muse:
+la página deja el prompt en la cola de producción (`server/queue.mjs`
+en el Oracle de Jon, ruta `/video-jobs/`), el workspace de la cuenta 2
+recoge el trabajo en su ronda programada, genera los clips con la
+producción de vídeo de Muse aplicando esta biblia de estilo, los cose
+hasta la duración pedida y sube el MP4 terminado a la cola; la página
+lo descarga automáticamente. Ningún servicio externo de vídeo.
+Detalle del bucle en `server/WORKER.md` y despliegue en
+`server/DEPLOY.md`.
 
 ## Biblia de estilo (mínimo)
 

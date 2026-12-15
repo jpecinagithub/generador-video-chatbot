@@ -81,11 +81,11 @@ footer a{color:var(--accent)}
     <div class="controls">
       <label><span id="t-duration">Duration</span>
         <select id="duration">
-          <option value="5">5 s · 120 credits</option>
-          <option value="10" selected>10 s · 240 credits</option>
-          <option value="15">15 s · 360 credits</option>
-          <option value="30">30 s · 720 credits</option>
-          <option value="60">60 s · 1,440 credits</option>
+          <option value="5">5 s</option>
+          <option value="10" selected>10 s</option>
+          <option value="15">15 s</option>
+          <option value="30">30 s</option>
+          <option value="60">60 s</option>
         </select>
       </label>
       <label><span id="t-format">Format</span>
@@ -127,16 +127,16 @@ const $ = id => document.getElementById(id);
 const STR = {
   en: {
     title:"Video Generator", sub:"Describe it in the chat. Get a 3D animated video of up to 1 minute, downloaded automatically.",
-    hello:"Hi! Describe the video you want — characters, place, mood, what happens. Every prompt is generated with the minimum quality template below, by a real video model. It takes a while; that is normal.",
-    template:"<strong>Minimum quality template, always on:</strong> 3D family-film animation, expressive consistent characters, cinematic moving camera, evolving golden-hour to night lighting, orchestral adventure music. Your prompt is wrapped with these instructions on the server before it reaches the video model.",
+    hello:"Hi! Describe the video you want — characters, place, mood, what happens. Every prompt enters the Muse video production queue with the minimum quality template below. It takes a while; that is normal.",
+    template:"<strong>Minimum quality template, always on:</strong> 3D family-film animation, expressive consistent characters, cinematic moving camera, evolving golden-hour to night lighting, orchestral adventure music. Muse applies these instructions when producing your video.",
     ph:"Example: Four friends cycle through a Mediterranean coastal village at sunset to light the lighthouse before dark, joyful and cinematic.",
     duration:"Duration", format:"Format", images:"Start image (optional) + end image", code:"Access code (if required)",
     go:"Generate video", dl:"Download video", by:"Built by", free:"3D animated shorts up to 60 seconds",
-    note:"How it works: your prompt goes to a real text-to-video model (Magic Hour LTX-2.5) with the quality template applied on the server. Cost is 24 credits per second at 480p on the free plan, which may carry a watermark; a paid plan unlocks 720p/1080p. Generation is asynchronous and usually takes one to several minutes. If you add images, the first becomes the opening frame and the second the closing frame.",
-    balance:(c,t)=>"Magic Hour balance: "+c+" credits ("+t+" plan).",
-    sending:"Sending your prompt to the video model with the quality template…",
-    queued:(id,cr)=>"Job created ("+id+"), about "+cr+" credits. Rendering — this takes a while, keep the tab open.",
-    rendering:s=>"Rendering… "+s+" s elapsed.",
+    note:"How it works: your prompt enters the Muse production queue. Muse generates the clips with its own video production, stitches them up to your chosen duration and returns the file here for automatic download. It takes a while; that is normal. If you add images, Muse uses them as character or scene references.",
+    queueOk:"Muse production queue: connected.", queueDown:"Muse production queue: not connected yet.",
+    sending:"Sending your prompt to the Muse production queue…",
+    queued:(id)=>"Job queued for Muse ("+id+"). Production takes a while; keep the tab open and it will download automatically.",
+    rendering:s=>"Muse is producing… "+s+" s elapsed.",
     done:"Done! Your video is downloading automatically. You can also preview it here and download it again.",
     empty:"Write a prompt first — even one sentence is enough.",
     err:"Something failed: ",
@@ -147,16 +147,16 @@ const STR = {
   },
   es: {
     title:"Generador de vídeo", sub:"Descríbelo en el chat. Recibe un vídeo de animación 3D de hasta 1 minuto, descargado automáticamente.",
-    hello:"¡Hola! Describe el vídeo que quieres: personajes, lugar, ambiente, qué pasa. Cada prompt se genera con la plantilla mínima de calidad de abajo, con un modelo de vídeo real. Tarda un rato; es normal.",
-    template:"<strong>Plantilla mínima de calidad, siempre activa:</strong> animación 3D de película familiar, personajes expresivos y consistentes, cámara cinematográfica en movimiento, luz que evoluciona de la hora dorada a la noche y música orquestal de aventura. Tu prompt se envuelve con estas instrucciones en el servidor antes de llegar al modelo de vídeo.",
+    hello:"¡Hola! Describe el vídeo que quieres: personajes, lugar, ambiente, qué pasa. Cada prompt entra en la cola de producción de vídeo de Muse con la plantilla mínima de calidad de abajo. Tarda un rato; es normal.",
+    template:"<strong>Plantilla mínima de calidad, siempre activa:</strong> animación 3D de película familiar, personajes expresivos y consistentes, cámara cinematográfica en movimiento, luz que evoluciona de la hora dorada a la noche y música orquestal de aventura. Muse aplica estas instrucciones al producir tu vídeo.",
     ph:"Ejemplo: Cuatro amigos pedalean por un pueblo costero mediterráneo al atardecer para encender el faro antes de que oscurezca, alegre y cinematográfico.",
     duration:"Duración", format:"Formato", images:"Imagen inicial (opcional) + imagen final", code:"Código de acceso (si se pide)",
     go:"Generar vídeo", dl:"Descargar vídeo", by:"Creado por", free:"Cortos de animación 3D de hasta 60 segundos",
-    note:"Cómo funciona: tu prompt va a un modelo real de texto a vídeo (Magic Hour LTX-2.5) con la plantilla de calidad aplicada en el servidor. Cuesta 24 créditos por segundo a 480p en el plan gratuito, que puede llevar marca de agua; un plan de pago desbloquea 720p/1080p. La generación es asíncrona y suele tardar de uno a varios minutos. Si añades imágenes, la primera será el fotograma inicial y la segunda el final.",
-    balance:(c,t)=>"Saldo Magic Hour: "+c+" créditos (plan "+t+").",
-    sending:"Enviando tu prompt al modelo de vídeo con la plantilla de calidad…",
-    queued:(id,cr)=>"Trabajo creado ("+id+"), unos "+cr+" créditos. Renderizando: tarda un rato, deja la pestaña abierta.",
-    rendering:s=>"Renderizando… "+s+" s.",
+    note:"Cómo funciona: tu prompt entra en la cola de producción de Muse. Muse genera los clips con su propia producción de vídeo, los cose hasta la duración elegida y devuelve el archivo aquí para descarga automática. Tarda un rato; es normal. Si añades imágenes, Muse las usa como referencia de personajes o escena.",
+    queueOk:"Cola de producción de Muse: conectada.", queueDown:"Cola de producción de Muse: aún no conectada.",
+    sending:"Enviando tu prompt a la cola de producción de Muse…",
+    queued:(id)=>"Trabajo en cola para Muse ("+id+"). La producción tarda un rato; deja la pestaña abierta y se descargará automáticamente.",
+    rendering:s=>"Muse está produciendo… "+s+" s.",
     done:"¡Listo! Tu vídeo se está descargando automáticamente. También puedes verlo aquí y descargarlo otra vez.",
     empty:"Escribe primero un prompt, aunque sea una frase.",
     err:"Algo falló: ",
@@ -195,7 +195,7 @@ function setLang(l){
   if(!$("chat").children.length) window.__hello=say(T().hello,"bot");
   else if(window.__hello && $("chat").children.length===1) window.__hello.textContent=T().hello;
   paintThumbs();
-  if(window.__balanceLoaded) loadBalance();
+  loadQueueStatus();
 }
 $("lang-en").onclick=()=>setLang("en");
 $("lang-es").onclick=()=>setLang("es");
@@ -221,19 +221,12 @@ function paintThumbs(){
     fig.append(im,b,cap); box.appendChild(fig);
   });
 }
-function headers(){
-  const h={"Content-Type":"application/json"};
-  const code=$("code").value.trim();
-  if(code) h["x-page-password"]=code;
-  return h;
-}
-async function loadBalance(){
+const QUEUE = "https://jpecina.duckdns.org/video-jobs";
+async function loadQueueStatus(){
   try{
-    const res=await fetch("/api/video?account=1",{headers:headers()});
-    if(!res.ok) return;
-    const d=await res.json();
-    if(typeof d.credits==="number"){ window.__balanceLoaded=true; $("balance").textContent=T().balance(d.credits.toLocaleString(),d.tier||"free"); }
-  }catch(e){}
+    const res=await fetch(QUEUE+"/health");
+    $("balance").textContent = res.ok ? T().queueOk : T().queueDown;
+  }catch(e){ $("balance").textContent=T().queueDown; }
 }
 let busy=false;
 async function generate(){
@@ -246,33 +239,33 @@ async function generate(){
   const wait=say("","bot"); wait.innerHTML='<span class="spin"></span>'+T().sending;
   const t0=Date.now();
   try{
-    const res=await fetch("/api/video",{
-      method:"POST", headers:headers(),
+    const res=await fetch(QUEUE+"/jobs",{
+      method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         prompt,
         duration:parseInt($("duration").value,10),
         aspect:$("format").value,
-        image:userImages[0]||null,
-        endImage:userImages[1]||null
+        code:$("code").value.trim(),
+        images:userImages
       })
     });
     const created=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error(created.error||("HTTP "+res.status));
     wait.remove();
-    say(T().queued(created.id,created.credits_charged),"bot");
-    let project=null;
-    while(Date.now()-t0 < 20*60*1000){
-      await new Promise(r=>setTimeout(r,6000));
+    say(T().queued(created.id),"bot");
+    let job=null;
+    while(Date.now()-t0 < 60*60*1000){
+      await new Promise(r=>setTimeout(r,8000));
       $("status").textContent=T().rendering(Math.round((Date.now()-t0)/1000));
-      const r=await fetch("/api/video?id="+encodeURIComponent(created.id),{headers:headers()});
-      project=await r.json().catch(()=>({}));
-      if(!r.ok) throw new Error(project.error||("HTTP "+r.status));
-      if(project.status==="complete") break;
-      if(["error","canceled","cancelled"].includes(project.status))
-        throw new Error("Generation "+project.status);
+      const r=await fetch(QUEUE+"/jobs/"+encodeURIComponent(created.id));
+      job=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(job.error||("HTTP "+r.status));
+      if(job.status==="complete") break;
+      if(["error","canceled","cancelled"].includes(job.status))
+        throw new Error(job.error||("Production "+job.status));
     }
-    if(!project||project.status!=="complete") throw new Error("Timed out waiting for the video");
-    const url=project.downloads&&project.downloads[0]&&project.downloads[0].url;
+    if(!job||job.status!=="complete") throw new Error("Timed out waiting for Muse");
+    const url=job.downloadUrl;
     if(!url) throw new Error("No download URL returned");
     $("preview").src=url;
     const dl=$("dl"); dl.href=url; dl.style.display="block";
@@ -283,9 +276,7 @@ async function generate(){
       document.body.appendChild(a); a.click(); a.remove();
       dl.href=obj; dl.download="video.mp4";
     }catch(e){ /* direct link stays available */ }
-    say(T().done+" ("+Math.round((Date.now()-t0)/1000)+" s · "+
-        (project.credits_charged||created.credits_charged)+" credits)","bot");
-    loadBalance();
+    say(T().done+" ("+Math.round((Date.now()-t0)/1000)+" s)","bot");
   }catch(e){
     wait.remove(); say(T().err+e.message,"err");
   }finally{
@@ -297,7 +288,7 @@ $("go").onclick=generate;
 $("prompt").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)) generate();
 });
-setLang("en"); loadBalance();
+setLang("en");
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
