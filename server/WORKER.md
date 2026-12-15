@@ -32,3 +32,11 @@ only with Muse's own video production. No external video service.
   run, fail the job honestly instead of substituting another service.
 - Report to Jon only on failure or when he asks; completed jobs are
   delivered through the page itself.
+
+## Consistencia (requisito principal)
+
+Seguir el protocolo de consistencia de ../PLANTILLA-MINIMA.md: hoja de
+personaje antes de cualquier clip, la misma referencia de imagen en
+todos los clips, encadenar el último fotograma de cada clip al
+siguiente, verificar cada clip contra la hoja y regenerar el que se
+desvíe. Nunca entregar un vídeo donde el personaje cambie entre clips.

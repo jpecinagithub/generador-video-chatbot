@@ -55,3 +55,32 @@ Detalle del bucle en `server/WORKER.md` y despliegue en
 El guion «La llave del faro» (60 s, 6 escenas, Lúa/Marco/Nerea/Bruno)
 ya existe y es la referencia de estilo: sirve como primera producción
 de la plantilla o como patrón para cualquier prompt nuevo.
+
+## Consistencia de personaje (requisito principal, fijado por Jon 2026-12-15)
+
+La consistencia manda sobre todo lo demás: duración de clip, número de
+secciones y velocidad. Si el personaje cambia entre clips, el vídeo está
+mal aunque cada clip sea bueno. En la prueba del montañero (60 s, 6 clips)
+salieron seis personajes parecidos pero no el mismo, y Jon lo rechazó:
+«eso mata la composición».
+
+Protocolo obligatorio de producción:
+
+1. **Hoja de personaje primero.** Antes de generar ningún clip, crear la
+   imagen de referencia del personaje en el estilo de la plantilla
+   (desde la foto del usuario si la hay): cara frontal y tres cuartos,
+   peinado, rasgos, ropa y colores fijos. Esa imagen es la identidad.
+2. **La misma referencia en todos los clips.** Cada clip se genera
+   pasándole la hoja de personaje como imagen de referencia, nunca solo
+   la descripción de texto. Si la herramienta admite varias referencias,
+   añadir también el último fotograma del clip anterior.
+3. **Encadenar fotogramas.** Extraer el último fotograma de cada clip y
+   usarlo como referencia de continuidad del siguiente (misma ropa,
+   misma luz, misma posición cuando la escena continúa).
+4. **Verificación contra la hoja.** Revisar fotogramas de cada clip
+   comparándolos con la hoja de personaje: misma cara, mismo pelo,
+   misma ropa. Si un clip se desvía, se regenera ese clip; no se cose
+   un clip inconsistente.
+5. **Clips más cortos si hace falta.** Partir en secciones de 5 s o
+   menos cuando eso ayude a mantener identidad y continuidad. El número
+   de secciones lo decide la consistencia, no al revés.
