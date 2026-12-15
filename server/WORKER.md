@@ -40,3 +40,11 @@ personaje antes de cualquier clip, la misma referencia de imagen en
 todos los clips, encadenar el último fotograma de cada clip al
 siguiente, verificar cada clip contra la hoja y regenerar el que se
 desvíe. Nunca entregar un vídeo donde el personaje cambie entre clips.
+
+## Consistencia (requisito principal)
+
+Seguir el protocolo de consistencia de ../PLANTILLA-MINIMA.md: hoja de
+personaje antes de cualquier clip, la misma referencia de imagen en
+todos los clips, encadenar el último fotograma de cada clip al
+siguiente, verificar cada clip contra la hoja y regenerar el que se
+desvíe. Nunca entregar un vídeo donde el personaje cambie entre clips.

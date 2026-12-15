@@ -8,7 +8,36 @@
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/insights/script.js">
+async function loadLibrary(){
+  const grid=$("lib-grid");
+  try{
+    const res=await fetch(QUEUE+"/library");
+    const data=await res.json();
+    const videos=data.videos||[];
+    grid.innerHTML = videos.length ? "" : '<p class="note">'+T().libraryEmpty+'</p>';
+    for(const v of videos){
+      const card=document.createElement("div"); card.className="lib-card";
+      const date=v.completedAt?new Date(v.completedAt).toLocaleString():"";
+      card.innerHTML=
+        '<div class="lib-thumb"><img loading="lazy" alt="">'+
+        '<span class="lib-play">▶</span><span class="lib-dur">'+v.duration+' s</span></div>'+
+        '<div class="lib-meta"><div class="lib-prompt"></div>'+
+        '<div class="lib-row"><span>'+date+'</span><a download>⬇ '+T().download+'</a></div></div>';
+      card.querySelector("img").src=v.thumbUrl;
+      card.querySelector(".lib-prompt").textContent=v.prompt;
+      card.querySelector("a").href=v.downloadUrl;
+      card.querySelector(".lib-thumb").onclick=()=>{
+        const holder=card.querySelector(".lib-thumb");
+        holder.innerHTML='<video controls autoplay playsinline src="'+v.downloadUrl+'"></video>';
+      };
+      grid.appendChild(card);
+    }
+  }catch(e){ grid.innerHTML='<p class="note">'+T().queueDown+'</p>'; }
+}
+$("lib-refresh").onclick=loadLibrary;
+loadLibrary();
+</script>
 <style>
 :root{--bg:#0b1020;--panel:#131a30;--panel2:#1a2340;--text:#eef1ff;--muted:#9aa7cc;--accent:#f6c453;--accent2:#e07a5f;--ok:#57d9a3;--err:#ff7b7b;--radius:16px}
 *{box-sizing:border-box}
@@ -58,6 +87,22 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 26px;color:var(--muted);fon
 footer a{color:var(--accent)}
 .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:7px}
 @keyframes s{to{transform:rotate(360deg)}}
+
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
+  .lib-card{background:#0d1430;border:1px solid #26336e;border-radius:14px;overflow:hidden}
+  .lib-thumb{position:relative;cursor:pointer;background:#000}
+  .lib-thumb img,.lib-thumb video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .lib-dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;
+    padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:700}
+  .lib-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:2.2rem;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+  .lib-meta{padding:10px 12px;font-size:.85rem;color:#c6cdea}
+  .lib-prompt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .lib-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .lib-row a{color:#ffd166;font-weight:700;text-decoration:none}
+  .lib-head{display:flex;justify-content:space-between;align-items:center}
+  .lib-head button{background:#1b2650;color:#eef1ff;border:1px solid #33448c;border-radius:999px;
+    padding:6px 14px;cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -112,6 +157,14 @@ footer a{color:var(--accent)}
     <div id="status"></div>
     <a id="dl" href="#" download>⬇ <span id="t-dl">Download video</span></a>
   </section>
+  <section class="card" id="library">
+    <div class="lib-head">
+      <h2 id="t-library" style="margin:0">Library</h2>
+      <button id="lib-refresh" type="button">↻</button>
+    </div>
+    <p class="note" id="t-library-note"></p>
+    <div class="lib-grid" id="lib-grid"></div>
+  </section>
 </main>
 <footer>
   <span id="t-by">Built by</span> <strong>Jon Peciña</strong> ·
@@ -130,7 +183,7 @@ const STR = {
     duration:"Duration", format:"Format", images:"Start image (optional) + end image", code:"Access code (if required)",
     go:"Generate video", dl:"Download video", by:"Built by", free:"3D animated shorts up to 60 seconds",
     note:"How it works: your prompt enters the Muse production queue. Muse generates the clips with its own video production, stitches them up to your chosen duration and returns the file here for automatic download. It takes a while; that is normal. If you add images, Muse uses them as character or scene references.",
-    queueOk:"Muse production queue: connected.", queueDown:"Muse production queue: not connected yet.",
+    library:"Library", libraryNote:"Every generated video is stored on the server automatically. Watch or download any of them.", libraryEmpty:"No videos yet. Generate the first one above.", download:"Download", queueOk:"Muse production queue: connected.", queueDown:"Muse production queue: not connected yet.",
     sending:"Sending your prompt to the Muse production queue…",
     queued:(id)=>"Job queued for Muse ("+id+"). Production takes a while; keep the tab open and it will download automatically.",
     rendering:s=>"Muse is producing… "+s+" s elapsed.",
@@ -150,7 +203,7 @@ const STR = {
     duration:"Duración", format:"Formato", images:"Imagen inicial (opcional) + imagen final", code:"Código de acceso (si se pide)",
     go:"Generar vídeo", dl:"Descargar vídeo", by:"Creado por", free:"Cortos de animación 3D de hasta 60 segundos",
     note:"Cómo funciona: tu prompt entra en la cola de producción de Muse. Muse genera los clips con su propia producción de vídeo, los cose hasta la duración elegida y devuelve el archivo aquí para descarga automática. Tarda un rato; es normal. Si añades imágenes, Muse las usa como referencia de personajes o escena.",
-    queueOk:"Cola de producción de Muse: conectada.", queueDown:"Cola de producción de Muse: aún no conectada.",
+    library:"Biblioteca", libraryNote:"Cada vídeo generado se guarda automáticamente en el servidor. Míralo o descárgalo cuando quieras.", libraryEmpty:"Aún no hay vídeos. Genera el primero arriba.", download:"Descargar", queueOk:"Cola de producción de Muse: conectada.", queueDown:"Cola de producción de Muse: aún no conectada.",
     sending:"Enviando tu prompt a la cola de producción de Muse…",
     queued:(id)=>"Trabajo en cola para Muse ("+id+"). La producción tarda un rato; deja la pestaña abierta y se descargará automáticamente.",
     rendering:s=>"Muse está produciendo… "+s+" s.",
@@ -177,10 +230,10 @@ function setLang(l){
   $("t-template").innerHTML=T().template;
   $("prompt").placeholder=T().ph;
   $("t-duration").textContent=T().duration; $("t-format").textContent=T().format;
-  $("t-images").textContent=T().images; $("t-code").textContent=T().code;
+  $("t-images").textContent=T().images;
   $("t-go").textContent=T().go; $("t-dl").textContent=T().dl;
   $("t-by").textContent=T().by; $("t-free").textContent=T().free;
-  $("t-note").textContent=T().note;
+  $("t-note").textContent=T().note; $("t-library").textContent=T().library; $("t-library-note").textContent=T().libraryNote;
   document.title=T().title;
   const chips=$("chips"); chips.innerHTML="";
   T().chips.forEach(c=>{
@@ -286,6 +339,35 @@ $("prompt").addEventListener("keydown",e=>{
 });
 setLang("en");
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+async function loadLibrary(){
+  const grid=$("lib-grid");
+  try{
+    const res=await fetch(QUEUE+"/library");
+    const data=await res.json();
+    const videos=data.videos||[];
+    grid.innerHTML = videos.length ? "" : '<p class="note">'+T().libraryEmpty+'</p>';
+    for(const v of videos){
+      const card=document.createElement("div"); card.className="lib-card";
+      const date=v.completedAt?new Date(v.completedAt).toLocaleString():"";
+      card.innerHTML=
+        '<div class="lib-thumb"><img loading="lazy" alt="">'+
+        '<span class="lib-play">▶</span><span class="lib-dur">'+v.duration+' s</span></div>'+
+        '<div class="lib-meta"><div class="lib-prompt"></div>'+
+        '<div class="lib-row"><span>'+date+'</span><a download>⬇ '+T().download+'</a></div></div>';
+      card.querySelector("img").src=v.thumbUrl;
+      card.querySelector(".lib-prompt").textContent=v.prompt;
+      card.querySelector("a").href=v.downloadUrl;
+      card.querySelector(".lib-thumb").onclick=()=>{
+        const holder=card.querySelector(".lib-thumb");
+        holder.innerHTML='<video controls autoplay playsinline src="'+v.downloadUrl+'"></video>';
+      };
+      grid.appendChild(card);
+    }
+  }catch(e){ grid.innerHTML='<p class="note">'+T().queueDown+'</p>'; }
+}
+$("lib-refresh").onclick=loadLibrary;
+loadLibrary();
 </script>
 </body>
 </html>

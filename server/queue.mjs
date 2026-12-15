@@ -10,6 +10,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execFile } from "node:child_process";
 
 const PORT = parseInt(process.env.PORT || "4130", 10);
 const DATA = process.env.DATA_DIR || path.join(process.cwd(), "data");
@@ -38,6 +39,15 @@ function body(req, limit = 12 * 1024 * 1024) {
     req.on("error", reject);
   });
 }
+function makeThumb(id) {
+  const src = path.join(DATA, "files", id + ".mp4");
+  const dst = path.join(DATA, "files", id + ".jpg");
+  if (!fs.existsSync(src) || fs.existsSync(dst)) return;
+  execFile("ffmpeg", ["-y", "-ss", "1", "-i", src, "-frames:v", "1",
+    "-vf", "scale=480:-1", dst], () => {});
+}
+for (const f of fs.readdirSync(path.join(DATA, "files")))
+  if (f.endsWith(".mp4")) makeThumb(f.slice(0, -4));
 const isWorker = req =>
   WORKER_SECRET && req.headers["x-worker-secret"] === WORKER_SECRET;
 
@@ -74,6 +84,21 @@ const server = http.createServer(async (req, res) => {
       return send(res, 201, { id: job.id, status: job.status });
     }
 
+    // Page: library of every generated video
+    if (req.method === "GET" && url.pathname === "/library") {
+      const base = "https://" + (req.headers.host || "jpecina.duckdns.org");
+      const videos = load()
+        .filter(j => j.status === "complete")
+        .sort((a, b) => (b.completedAt || "").localeCompare(a.completedAt || ""))
+        .map(j => ({
+          id: j.id, prompt: j.prompt, duration: j.duration, aspect: j.aspect,
+          createdAt: j.createdAt, completedAt: j.completedAt,
+          downloadUrl: base + "/video-jobs/files/" + j.id + ".mp4",
+          thumbUrl: base + "/video-jobs/files/" + j.id + ".jpg"
+        }));
+      return send(res, 200, { videos });
+    }
+
     // Worker: claim the oldest queued job (full payload incl. images)
     if (req.method === "GET" && url.pathname === "/jobs/next") {
       if (!isWorker(req)) return send(res, 401, { error: "Worker secret required" });
@@ -96,7 +121,7 @@ const server = http.createServer(async (req, res) => {
       job.status = "complete";
       job.completedAt = new Date().toISOString();
       job.downloadUrl = "/video-jobs/files/" + file;
-      save(jobs);
+      save(jobs); makeThumb(job.id);
       return send(res, 200, { ok: true, downloadUrl: job.downloadUrl });
     }
 
@@ -128,9 +153,9 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(DATA, "files", path.basename(parts[1]));
       if (!fs.existsSync(file)) return send(res, 404, { error: "File not found" });
       res.writeHead(200, {
-        "Content-Type": "video/mp4",
+        "Content-Type": file.endsWith(".jpg") ? "image/jpeg" : "video/mp4",
         "Access-Control-Allow-Origin": "*",
-        "Content-Disposition": 'attachment; filename="video.mp4"'
+        ...(file.endsWith(".jpg") ? {} : { "Content-Disposition": 'attachment; filename="video.mp4"' })
       });
       return fs.createReadStream(file).pipe(res);
     }
