@@ -57,7 +57,7 @@ const server = http.createServer(async (req, res) => {
       const data = JSON.parse((await body(req)).toString("utf8") || "{}");
       if (ACCESS_CODE && data.code !== ACCESS_CODE)
         return send(res, 401, { error: "Wrong or missing access code" });
-      const prompt = String(data.prompt || "").trim().slice(0, 1200);
+      const prompt = String(data.prompt || "").trim().slice(0, 6000);
       if (!prompt) return send(res, 400, { error: "Empty prompt" });
       const job = {
         id: crypto.randomBytes(6).toString("hex"),
